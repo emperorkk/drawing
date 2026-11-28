@@ -34,6 +34,12 @@ The drawing itself is written by you, in the chat. Everything else is scripted.
 5. **Tell the user** which clips to listen to (the checker catches dropped words and long
    pauses, not mispronunciation).
 
+## Pending lessons
+
+`pending/` holds finished drafts waiting for their voice clips (see `pending/README.md`).
+When asked to continue them, publish each with `node scripts/new-lesson.js publish pending/<id>.json`,
+then remove it from `pending/`.
+
 ## Voice
 
 - Default: Zyphra `zyphra/ZONOS3-Mini`, voice `MyFairyVoice` (`scripts/gen-audio.js`).
