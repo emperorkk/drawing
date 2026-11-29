@@ -5,6 +5,7 @@
 //   node scripts/new-lesson.js check   drafts/<id>.json   validate + render a step sheet to drafts/<id>.png
 //   node scripts/new-lesson.js publish drafts/<id>.json   add to lessons.js, voice, build, validate
 //         [--no-voice]   skip voice generation (e.g. when the Zyphra quota is used up)
+//         [--provider openai]   voice with OpenAI cedar instead of Zyphra (e.g. during a Zyphra outage)
 //   node scripts/new-lesson.js sheets  <out-dir>          render step sheets for every published lesson
 //
 // Draft format (same as an entry in public/lessons.js):
@@ -103,12 +104,13 @@ function upsertLesson(l) {
 // ---- voice: generate, trim pauses, check, regenerate failures (max 3 tries per clip) ----
 function voice(l) {
   const tmp = fs.mkdtempSync(path.join(require("os").tmpdir(), "voice-"));
-  const env = { ZYPHRA_API_KEY: process.env.ZYPHRA_API_KEY || "proxy-injected" };
+  const env = { ZYPHRA_API_KEY: process.env.ZYPHRA_API_KEY || "proxy-injected", OPENAI_API_KEY: process.env.OPENAI_API_KEY || "proxy-injected" };
+  const pi = process.argv.indexOf("--provider"), provider = pi > 0 ? ["--provider", process.argv[pi + 1]] : [];
   const clips = Array.from({ length: l.steps.length + 1 }, (_, n) => `${l.id}-${n}`);
   let todo = clips;
   for (let attempt = 1; attempt <= 3 && todo.length; attempt++) {
     console.log(`voice attempt ${attempt}: ${todo.join(", ")}`);
-    run("node", ["scripts/gen-audio.js", "public", "--force", "--only", todo.join(",")], { env });
+    run("node", ["scripts/gen-audio.js", "public", "--force", ...provider, "--only", todo.join(",")], { env });
     for (const c of todo) fs.copyFileSync(path.join(PUB, "audio", c + ".mp3"), path.join(tmp, c + ".mp3"));
     const trimmed = run("python3", ["scripts/trim-silence.py", path.join(PUB, "audio"), ...todo.map(c => path.join(tmp, c + ".mp3"))], { capture: true });
     const empty = trimmed.split("\n").filter(x => x.includes("EMPTY")).map(x => x.split(".mp3")[0]);
@@ -142,7 +144,7 @@ function voice(l) {
     const { LESSONS } = require(LESSONS_FILE);
     await renderSheet(LESSONS.map(l => [l, path.join(path.resolve(arg || "previews"), l.id + ".png")]));
   } else {
-    console.log("usage: node scripts/new-lesson.js check|publish <draft.json> [--no-voice]  |  sheets <out-dir>");
+    console.log("usage: node scripts/new-lesson.js check|publish <draft.json> [--no-voice] [--provider openai]  |  sheets <out-dir>");
     process.exit(cmd ? 1 : 0);
   }
 })().catch(e => die(e.stack || e.message));
