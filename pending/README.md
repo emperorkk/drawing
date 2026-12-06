@@ -23,11 +23,15 @@ the rest of the API worked (an outage on their side). These lessons were publish
 - `xionanthropos` (clips 0–8, added 6 Dec with cedar)
 - `deinosavros` (clips 0–7, added 6 Dec with cedar)
 - `pigkouinos` (clips 0–7, added 6 Dec with cedar)
+- `pterodaktylos` (clips 0–7, added 2026-12-06 with cedar)
+- `treno` (clips 0–7, added 2026-12-06 with cedar)
+- `salingari-fyllo` (clips 0–7, added 2026-12-06 with cedar)
+- `paliatsos` (clips 0–8, added 2026-12-06 with cedar)
 
 Re-voice them through publish, which trims, checks and retries failing clips (3 tries):
 
 ```bash
-for id in kalikantzaros xristougenniatiko-karavaki xristougenniatiko-dentro melomakarona salingari ouranio-toxo diastimoploio elkithro agios-vasilis mpiskotoulis zaxaroto angelos xionanthropos deinosavros pigkouinos; do
+for id in kalikantzaros xristougenniatiko-karavaki xristougenniatiko-dentro melomakarona salingari ouranio-toxo diastimoploio elkithro agios-vasilis mpiskotoulis zaxaroto angelos xionanthropos deinosavros pigkouinos pterodaktylos treno salingari-fyllo paliatsos; do
   node -e 'const {LESSONS}=require("./public/lessons.js");const l=LESSONS.find(x=>x.id===process.argv[1]);require("fs").writeFileSync("drafts/"+l.id+".json",JSON.stringify(l,null,2))' $id
   node scripts/new-lesson.js publish drafts/$id.json
 done
